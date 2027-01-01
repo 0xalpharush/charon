@@ -16,6 +16,7 @@ let llbc_dir =
 (* llbc files are copied into the `_build` dir by the `(deps)` rule in `./dune`. *)
 let () = Test_Deserialize.run_tests llbc_dir
 let () = Test_NameMatcher.run_tests (llbc_dir ^ "/ml-name-matcher-tests.llbc")
+let () = Test_NameMatcher.run_tests (llbc_dir ^ "/ml-untranslated-name.llbc")
 
 let () =
   Test_NameMatcher.run_tests (llbc_dir ^ "/ml-mono-name-matcher-tests.llbc")

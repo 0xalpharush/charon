@@ -1,0 +1,38 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: test_crate::Tag
+struct Tag<T>
+where
+    TraitClause0: (T: Sized),
+{
+    _0: T,
+}
+
+// Full name: test_crate::{Tag<Hidden>[{built_in impl Sized for Hidden}]}::answer
+#[pattern::pass("test_crate::{test_crate::Tag<test_crate::Hidden>}::answer")]
+#[pattern::fail("test_crate::{test_crate::Tag<test_crate::Tag>}::answer")]
+fn answer() -> u32
+{
+    let mut _0: u32; // return
+
+    storage_live(_0)
+    _0 = const 42u32
+    return
+}
+
+
+
