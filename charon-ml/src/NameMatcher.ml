@@ -545,9 +545,10 @@ and match_pattern_with_type_decl_id (ctx : ctx) (c : match_config) (m : maps)
     (pid : pattern) (id : T.type_decl_id) (builtin : T.builtin_adt option)
     (generics : T.generic_args) : bool =
   match (builtin, pid) with
-  | None, _ ->
-      let d = Result.get_ok (T.TypeDeclId.Map.find id ctx.crate.type_decls) in
-      match_name_with_generics ctx c ~m pid d.item_meta.name generics
+  | None, _ -> (
+      match GAstUtils.crate_get_item_name ctx.crate (IdType id) with
+      | None -> false
+      | Some name -> match_name_with_generics ctx c ~m pid name generics)
   | Some TTuple, _ -> false
   | ( Some TBox,
       ( [ PIdent ("Box", _, pgenerics) ]
@@ -977,13 +978,13 @@ and ty_to_pattern_aux (ctx : ctx) (c : to_pat_config) (m : constraints)
   | TAdt tref -> (
       match tref.builtin with
       | None ->
-          (* Lookup the declaration *)
-          let d =
-            Result.get_ok (T.TypeDeclId.Map.find tref.id ctx.crate.type_decls)
+          (* Naming an excluded type only requires its recorded name, not its body. *)
+          let name =
+            match GAstUtils.crate_get_item_name ctx.crate (IdType tref.id) with
+            | Some name -> name
+            | None -> raise Not_found
           in
-          EComp
-            (name_with_generics_to_pattern_aux ctx c m d.item_meta.name
-               tref.generics)
+          EComp (name_with_generics_to_pattern_aux ctx c m name tref.generics)
       | Some TTuple ->
           let args =
             Substitute.type_decl_ref_generics ctx.crate.type_decls tref
